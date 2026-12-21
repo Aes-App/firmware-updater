@@ -14,11 +14,12 @@ from tkinter import filedialog, font as tkfont, messagebox, scrolledtext, ttk
 from . import update_check
 from .client import MODELS, bluetooth_hint, firmware_kind, make_client, scan_devices
 from radio_fw import uipump as _uipump
+from radio_fw.layout import keep_accent as _keep_accent
 
 APP_TITLE = "AesApp Radio Updater"
 VENDOR = "AesApp Inc."
 WEBSITE = "https://aes.app/"
-VERSION = "1.0.5"
+VERSION = "1.0.6"
 LOG_PREFIX = "[aesapp]"
 
 try:
@@ -407,6 +408,7 @@ class App:
         self.write_btn = ttk.Button(action, text="4. Connect & Write", command=self.on_write)
         self.write_btn.grid(row=0, column=0, sticky="w")
         self.progress = ttk.Progressbar(action, mode="determinate", maximum=100.0)
+        _keep_accent(self.progress)
         self.progress.grid(row=0, column=1, sticky="ew", padx=(10, 0))
 
         ttk.Label(self.ui, text="Log").pack(anchor="w", padx=8)

@@ -116,3 +116,24 @@ def test_macos_shows_the_dialogs_over_the_window_from_the_first_frame():
         log.close()
     finally:
         root.destroy()
+
+
+def test_a_progress_bar_keeps_its_colour_behind_another_window():
+    from tkinter import ttk
+    try:
+        root = tk.Tk()
+    except tk.TclError as e:
+        pytest.skip(f"no Tk display: {e}")
+    root.withdraw()
+    try:
+        plain = ttk.Progressbar(root, maximum=100.0)
+        kept = ttk.Progressbar(root, maximum=100.0)
+        layout.keep_accent(kept)
+        for bar in (plain, kept):
+            bar["value"] = 100
+            bar.event_generate("<Deactivate>")
+        if "background" not in plain.state():
+            pytest.skip("this Tk does not mark a deactivated window's widgets")
+        assert "background" not in kept.state()
+    finally:
+        root.destroy()

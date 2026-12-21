@@ -75,6 +75,19 @@ def test_compile_files_picks_the_d578_mcu_from_the_spi(tmp_path):
         compiler.compile_files("fw", at[:2], "d578uv2")
 
 
+def test_a_rebuilt_d890uv_image_is_taken_like_the_vendors(tmp_path):
+    from radio_fw import webcps
+
+    base = fwupd_cps.MODELS["d890"]["fw"]["base"]
+    vendor = _write_pkg(str(tmp_path), "vendor", base, bytes(range(256)) * 4, "D890UV")
+    rebuilt = _write_pkg(str(tmp_path), "rebuilt", base, bytes(255 - b for b in range(256)) * 4, "D890UV")
+    a = compiler.compile_files("fw", vendor, "d890")
+    b = compiler.compile_files("fw", rebuilt, "d890")
+    assert a.manifest["ident_reply_prefix_ascii"] == b.manifest["ident_reply_prefix_ascii"] == "ID890UV"
+    assert a.frames == b.frames and a.sha256 != b.sha256
+    assert webcps.supports_firmware(b)
+
+
 def _write_sct_hex(path, addrs):
     def line(cnt, addr, typ, data=b""):
         body = bytes([cnt, addr >> 8, addr & 0xFF, typ]) + data

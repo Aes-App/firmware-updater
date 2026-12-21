@@ -91,7 +91,14 @@ CODESIGN_IDENTITY="Developer ID Application: … (TEAMID)" NOTARY_PROFILE=aesapp
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File build_windows.ps1 -Python "C:\path\to\python.exe"
-# -> dist\AesApp Radio Updater.exe   (single self-contained file)
+# -> dist\AesApp-Radio-Updater-win-<arch>.exe   (single self-contained file)
+```
+
+Then sign it from macOS (Authenticode through Azure Artifact Signing, timestamped):
+
+```bash
+SIGN_ENDPOINT=<region>.codesigning.azure.net SIGN_ALIAS=<account>/<profile> \
+  ./sign_windows.sh dist/AesApp-Radio-Updater-win-*.exe
 ```
 
 The `.exe` architecture matches the Python you build with; **x64 covers all
@@ -129,7 +136,8 @@ or `sudo usermod -aG dialout $USER` and log in again. The Bluetooth tab uses
 BlueZ. The first launch adds the app to the desktop's menu and registers it for
 `aesapp://` links.
 
-`python make_assets.py "/path/to/AesApp-logo.jpg"` regenerates the icons.
+`python make_icon.py /path/to/a-mark.png` draws the app icon, and
+`python make_assets.py "/path/to/AesApp-logo.jpg"` the in-app logo.
 
 ## Layout
 
@@ -164,6 +172,9 @@ build_windows.ps1       Windows build driver
 build_linux.sh          Linux build driver
 60-aesapp-radio.rules   udev rule: serial access for the radios, ModemManager kept off
 sign_and_notarize.sh    macOS sign + notarize + staple
+sign_windows.sh         Windows Authenticode signing, from macOS
+make_icon.py            draws the app icon
+make_assets.py          draws the in-app logo
 ```
 
 ## Safety

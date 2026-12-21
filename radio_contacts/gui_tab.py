@@ -13,7 +13,7 @@ from serial.tools import list_ports
 from radio_fw import ports as radio_ports
 from radio_fw import uipump as _uipump
 from radio_fw.engines import AbortedError
-from radio_fw.layout import follow_width
+from radio_fw.layout import follow_width, keep_accent
 
 from . import catalog, contact_build, engine, launch
 from . import segments as seg
@@ -349,6 +349,7 @@ class ContactRefreshTab:
         self.abort_btn.pack(side="left", padx=8)
         self.abort_btn.state(["disabled"])
         self.progress = ttk.Progressbar(outer, mode="determinate", maximum=100.0)
+        keep_accent(self.progress)
         self.wstatus = ttk.Label(outer, text="", foreground="#444", wraplength=680, justify="left")
 
         log_lbl = ttk.Label(outer, text="Protocol log")

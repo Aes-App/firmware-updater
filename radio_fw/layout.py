@@ -30,3 +30,13 @@ def place_over(win, parent, gap=90) -> None:
                         (win.winfo_reqwidth(), win.winfo_reqheight()), gap)
     win.geometry("+%d+%d" % (x, y))
     win.deiconify()
+
+
+def keep_accent(bar) -> None:
+    def clear(_event=None):
+        try:
+            bar.state(["!background"])
+        except tk.TclError:
+            pass
+    bar.bind("<Deactivate>", clear, add="+")
+    clear()

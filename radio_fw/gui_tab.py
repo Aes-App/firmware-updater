@@ -20,7 +20,7 @@ from . import compiler, download, engines, spec
 from . import changelog as _changelog
 from . import webcps as _webcps
 from radio_contacts import engine as _pc_engine
-from .layout import follow_width as _follow_width
+from .layout import follow_width as _follow_width, keep_accent as _keep_accent
 from . import ports as _ports
 from . import uipump as _uipump
 
@@ -909,6 +909,7 @@ class RadioBoardsTab:
 
         self.progress_row = ttk.Frame(self.wizard)
         self.progress = ttk.Progressbar(self.progress_row, mode="determinate", maximum=100.0)
+        _keep_accent(self.progress)
         self.progress.pack(side="left", fill="x", expand=True)
         self.pct_lbl = ttk.Label(self.progress_row, text="", font=("", 20, "bold"), width=5, anchor="e")
         self.pct_lbl.pack(side="left", padx=(10, 0))

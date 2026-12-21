@@ -12,6 +12,7 @@ from serial.tools import list_ports
 from radio_fw import ports as radio_ports
 from radio_fw import uipump as _uipump
 from radio_fw.engines import AbortedError
+from radio_fw.layout import keep_accent
 from radio_contacts import catalog as _cat
 from radio_contacts import engine as ce
 from radio_contacts import launch
@@ -169,6 +170,7 @@ class CodeplugWriteTab:
         self.abort_btn.pack(side="left", padx=8)
         self.abort_btn.state(["disabled"])
         self.progress = ttk.Progressbar(outer, mode="determinate", maximum=100.0)
+        keep_accent(self.progress)
         self.progress.pack(fill="x", pady=(6, 0))
         self.wstatus = ttk.Label(outer, text="", foreground="#444", wraplength=680, justify="left")
         self.wstatus.pack(fill="x", pady=(4, 0))

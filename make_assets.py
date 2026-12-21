@@ -7,7 +7,11 @@ Run this from the repo root (needs Pillow + macOS iconutil):
 
 Writes:
     bt_ota/assets/aesapp_logo.png   in-app header logo (fits height, keeps aspect)
-    bt_ota/assets/AesApp.icns       app icon (contain onto a square, macOS only)
+    bt_ota/assets/aesapp_logo_sm.png  the same, for the main window's header
+
+make_icon.py draws the app icon. This script writes AesApp.icns, AesApp.ico and
+AesApp_icon.png only when --icon-src or --icon-full asks it to, so making the
+logo again leaves that icon alone.
 """
 from __future__ import annotations
 
@@ -26,8 +30,6 @@ LOGO_HEIGHT = 140
 LOGO_HEIGHT_SM = 56
 LOGO_PAD = 0.13
 ICON_MASTER = 1024
-ICON_MARK_WFRAC = 0.17
-ICON_MARK_HFRAC = 0.80
 ICON_PAD = 0.14
 
 
@@ -75,11 +77,6 @@ def to_icon(mark: Image.Image, size: int, bg, pad_frac: float = ICON_PAD) -> Ima
     return canvas
 
 
-def crop_mark(im: Image.Image) -> Image.Image:
-    w, h = im.size
-    return im.crop((0, 0, int(w * ICON_MARK_WFRAC), int(h * ICON_MARK_HFRAC)))
-
-
 def round_corners(im: Image.Image, side: int, radius_frac: float, margin_frac: float = 0.06) -> Image.Image:
     im = im.convert("RGBA")
     s0 = max(im.size)
@@ -117,9 +114,11 @@ def make(src: str, bg=(255, 255, 255, 255), icon_full: bool = False,
             raise SystemExit(f"--icon-src not found: {icon_src}")
         icon = round_corners(Image.open(icon_src), ICON_MASTER, 0.2237, margin)
         print(f"icon: {icon_src} (rounded corners, margin {margin})")
+    elif icon_full:
+        icon = to_icon(trimmed, ICON_MASTER, bg)
     else:
-        mark = trimmed if icon_full else crop_mark(trimmed)
-        icon = to_icon(mark, ICON_MASTER, bg)
+        print("app icon left as it is (make_icon.py draws it)")
+        return
     icon.save(os.path.join(ASSETS, "AesApp.ico"),
               sizes=[(16, 16), (24, 24), (32, 32), (48, 48), (64, 64), (128, 128), (256, 256)])
     print(f"wrote {os.path.join(ASSETS, 'AesApp.ico')}")
@@ -145,7 +144,7 @@ def main(argv=None) -> int:
     p.add_argument("src", nargs="?", default=DEFAULT_SRC, help="source logo image")
     p.add_argument("--bg", default="#ffffff", help="icon background colour (hex or 'none')")
     p.add_argument("--icon-full", action="store_true",
-                   help="use the full wordmark as the icon instead of the mountain-'A' mark")
+                   help="also write the app icon: the full wordmark on a square")
     p.add_argument("--icon-src", help="use this pre-made square image as the app icon "
                                       "(rounded transparent corners are added)")
     p.add_argument("--margin", type=float, default=0.06, help="icon transparent margin fraction")

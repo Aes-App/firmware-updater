@@ -136,6 +136,20 @@ def test_parse_ident_878_and_the_7x2_rebadge():
         engine.parse_ident(IDENT_878[:15] + b"\x00")
 
 
+def test_byte_14_of_the_identity_is_not_part_of_it():
+    from radio_codeplug import engine as cpe
+    from radio_contacts import contact_build
+    from radio_fw import spec
+
+    stock = b"ID890UV" + b"\x00\x01" + b"V100" + b"\x01\x00" + b"\x06"
+    for b14 in (0x00, 0x35, 0x41, 0xFF):
+        i = engine.parse_ident(stock[:14] + bytes([b14]) + stock[15:])
+        assert (i.model, i.version) == ("D890UV", "V100"), hex(b14)
+        assert contact_build.radio_for_ident(i.model) is not None
+        assert spec.PC_IDENT_MODEL.get(i.model) == "d890"
+        assert cpe._model_matches(["D890UV", "DMR-7X2"], i.model)
+
+
 def test_identify_reads_the_model_and_leaves_pc_mode(fake_port):
     dev = PcModeDevice()
     fake = fake_port(dev)

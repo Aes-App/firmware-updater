@@ -34,8 +34,9 @@ def _version_resource():
     """Write the VSVersionInfo resource PyInstaller stamps into the .exe.
 
     Without it the .exe has a blank Properties -> Details: no version, no
-    company. That costs support ("which build are you on?") and gives SmartScreen
-    less to go on for a binary that is not Authenticode-signed.
+    company. That costs support ("which build are you on?"). The publisher
+    Windows shows comes from the Authenticode signature, which sign_windows.sh
+    adds after the build.
 
     Emitted as literal text rather than by building the objects, because
     PyInstaller.utils.win32.versioninfo imports win32api and so cannot even be
