@@ -288,7 +288,10 @@ def validate_package(kind: str, entries: List[CdiEntry], cdd_len: int,
 
     if spi is not None:
         _, count, total = parse_spi(spi)
-        if count != len(entries):
+        stale_count = (kind == "fw"
+                       and len(entries) < count <= (k["max_entries"] or 0)
+                       and total == expect_foff == cdd_len)
+        if count != len(entries) and not stale_count:
             raise UpdateFileError(
                 f".spi declares {count} entries but the .CDI holds "
                 f"{len(entries)} -- mismatched package files")

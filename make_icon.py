@@ -58,21 +58,21 @@ def draw(source: Image.Image, inset: int, radius: int, shadow: bool) -> Image.Im
     tile = _rounded((size, size), (inset, inset, inset + side, inset + side), radius, WHITE).split()[3]
     img.paste(grad, (0, 0), tile)
 
-    a = round(600 * unit)
-    ax = inset + (side - a) // 2 - round(52 * unit)
-    ay = inset + (side - a) // 2 + round(62 * unit)
+    a = round(560 * unit)
+    ax = inset + (side - a) // 2 - round(64 * unit)
+    ay = inset + (side - a) // 2 + round(90 * unit)
     a_layer = Image.new("RGBA", (size, size), (0, 0, 0, 0))
     a_layer.paste(Image.new("RGBA", (a, a), WHITE), (ax, ay), mark.resize((a, a), Image.LANCZOS))
     a_layer.putalpha(ImageChops.multiply(a_layer.split()[3], tile))
     img.alpha_composite(a_layer)
 
-    font = _font(round(118 * unit))
+    font = _font(round(171 * unit))
     d = ImageDraw.Draw(img)
     tb = d.textbbox((0, 0), BADGE_TEXT, font=font)
-    padx, pady = round(34 * unit), round(20 * unit)
+    padx, pady = round(49 * unit), round(29 * unit)
     bw, bh = tb[2] - tb[0] + 2 * padx, tb[3] - tb[1] + 2 * pady
-    bx = inset + side - round(56 * unit) - bw
-    by = inset + round(56 * unit)
+    bx = inset + side - round(44 * unit) - bw
+    by = inset + round(44 * unit)
     pill_shadow = _rounded((size, size), (bx, by + 6, bx + bw, by + bh + 6), bh // 2, (0, 0, 0, 70))
     img.alpha_composite(pill_shadow.filter(ImageFilter.GaussianBlur(6)))
     img.alpha_composite(_rounded((size, size), (bx, by, bx + bw, by + bh), bh // 2, BADGE))

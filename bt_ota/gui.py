@@ -19,7 +19,7 @@ from radio_fw.layout import keep_accent as _keep_accent
 APP_TITLE = "AesApp Radio Updater"
 VENDOR = "AesApp Inc."
 WEBSITE = "https://aes.app/"
-VERSION = "1.0.6"
+VERSION = "1.0.7"
 LOG_PREFIX = "[aesapp]"
 
 try:
@@ -85,6 +85,8 @@ def _load_logo(small: bool = False) -> tk.PhotoImage | None:
 
 
 def _set_window_icon(root) -> None:
+    if sys.platform == "darwin":
+        return
     try:
         img = tk.PhotoImage(file=_asset_path("AesApp_icon.png"))
         root.iconphoto(True, img)

@@ -923,6 +923,36 @@ def run_all():
                       "needs the package's .spi")
     check("icon: send the .spi's entries, log the rest", t_spi_entry_count)
 
+    def t_fw_spi_counts_more_regions():
+        import struct
+        from radio_fw.vendor import fwupd_cps
+        image = bytes(range(256)) * 3
+        cdd, cdi, spi = _synth_multi_pkg([(0x08004000, image)], spi_count=2, tag="D168UV")
+        artifact, m = fwupd_cps.compile_update("fw", cdd, cdi, spi, model="d168")
+        assert m["ident_reply_prefix_ascii"] == "ID168UV"
+        assert [e["name"] for e in m["entries"]] == ["e0.bin"] and m["skipped_entries"] == []
+        assert m["frames"] == 24 and m["payload_bytes"] == len(image)
+        dev = CpsDevice("fw", ident_hex=IDENT_D168, ack_finish=True)
+        _install(None, dev)
+        _run_quiet("fw", artifact, m)
+        assert b"".join(dev.frames) == artifact
+        bad = bytearray(spi)
+        struct.pack_into("<I", bad, 6, len(image) - 32)
+        expect_raises(lambda: fwupd_cps.compile_update("fw", cdd, cdi, bytes(bad), model="d168"),
+                      "declares 2 entries")
+        expect_raises(lambda: fwupd_cps.compile_update("fw", cdd + b"\xff" * 32, cdi, spi, model="d168"),
+                      "declares 2 entries")
+        cdd3, cdi3, spi3 = _synth_multi_pkg([(0x08004000, image)], spi_count=3, tag="D168UV")
+        expect_raises(lambda: fwupd_cps.compile_update("fw", cdd3, cdi3, spi3, model="d168"),
+                      "declares 3 entries")
+        dcdd, dcdi, dspi = _synth_multi_pkg([(0x0800C000, image)], spi_count=2, tag="D890UV")
+        expect_raises(lambda: fwupd_cps.compile_update("fw", dcdd, dcdi, dspi, model="d890"),
+                      "declares 2 entries")
+        icdd, icdi, ispi = _synth_multi_pkg([(0x00020000, image)], spi_count=2)
+        expect_raises(lambda: fwupd_cps.compile_update("icon", icdd, icdi, ispi, model="d168"),
+                      "declares 2 entries")
+    check("fw: a .spi counting more regions than the .CDI holds", t_fw_spi_counts_more_regions)
+
     def t_bt01_and_578_board():
         from radio_fw.vendor import fwupd_cps
         payload = bytes((i * 5) & 0xFF for i in range(70))
